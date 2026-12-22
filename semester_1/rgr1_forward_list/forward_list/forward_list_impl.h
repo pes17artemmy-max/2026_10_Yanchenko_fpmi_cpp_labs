@@ -1,20 +1,16 @@
 #pragma once
-
 #include <cstdint>
 #include <iostream>
 #include <iterator>
-
 class ForwardList {
-
 private:
     struct Node {
         int32_t value_;
         Node* next_;
 
-        explicit Node(int value) : value_(value), next_(nullptr) {
+        explicit Node(int32_t value) : value_(value), next_(nullptr) {
         }
     };
-
     class ForwardListIterator {
     public:
         using iterator_category = std::forward_iterator_tag;
@@ -40,7 +36,7 @@ private:
         }
 
         bool operator==(const ForwardListIterator& other) const {
-            // your code goes here
+            return position_ == other.position_;
         }
 
         bool operator!=(const ForwardListIterator& other) const {
@@ -56,13 +52,12 @@ private:
         }
 
     private:
+        friend class ForwardList;
         Node* position_;
     };
 
 public:
     // aliases
-    // TODO: think about ConstIterator
-    // (is it exactly ForwardListIterator?)
     using Iterator = ForwardListIterator;
     using ConstIterator = ForwardListIterator;
 
@@ -81,34 +76,30 @@ public:
     ConstIterator cend() const;
 
     // 4) before_begin, cbefore_begin
-    // see https://cppreference.com/cpp/container/forward_list/before_begin
-    // for more details
     Iterator before_begin();
     ConstIterator before_begin() const;
     ConstIterator cbefore_begin() const;
-
-    // other methods
 
     // default constructor
     ForwardList();
 
     // copy constructor
-    ForwardList(const ForwardList&);
+    ForwardList(const ForwardList& other);
 
     // Constructs a ForwardList with `count` copies of elements with value `value`.
-    ForwardList(size_t /*count*/, int32_t /*value*/);
+    ForwardList(size_t count, int32_t value);
 
     // Constructs a ForwardList with std::initializer_list<int32_t>
-    ForwardList(std::initializer_list<int32_t>);
+    ForwardList(std::initializer_list<int32_t> init);
 
     // operator= overloading
-    ForwardList& operator=(const ForwardList&);
+    ForwardList& operator=(const ForwardList& other);
 
     // destructor
     ~ForwardList();
 
     // insert new element on the top of the list
-    void PushFront(int32_t /*value*/);
+    void PushFront(int32_t value);
 
     // delete first element of the list
     void PopFront();
@@ -116,7 +107,7 @@ public:
     // remove every occurrence of an element in the list
     // whose value equals to param `value`,
     // the remaining elements must stay in the same order
-    void Remove(int32_t /*value*/);
+    void Remove(int32_t value);
 
     // erases all the elements
     void Clear();
@@ -124,10 +115,10 @@ public:
     // find list's element by the `value`
     // returns true, if element exists
     // otherwise, returns false
-    bool FindByValue(int32_t /*value*/);
+    bool FindByValue(int32_t value);
 
     // print list's elements to stream separated by space
-    void Print(std::ostream&);
+    void Print(std::ostream& out);
 
     // get first element of the list
     int32_t Front() const;
@@ -135,18 +126,12 @@ public:
     // get size of the list
     size_t Size() const;
 
-    // see
-    // https://cppreference.com/cpp/container/forward_list/splice_after
-    // for more details
-    //
-    // overload (1)
-    void SpliceAfter(ConstIterator /*pos*/, ForwardList& /*other*/);
-    // overload (3)
-    void SpliceAfter(ConstIterator /*pos*/, ForwardList& /*other*/, ConstIterator /*it*/);
-    // overload (5)
-    void SpliceAfter(ConstIterator /*pos*/, ForwardList& /*other*/, ConstIterator /*first*/,
-                     ConstIterator /*last*/);
+    // splice_after overloads
+    void SpliceAfter(ConstIterator pos, ForwardList& other);
+    void SpliceAfter(ConstIterator pos, ForwardList& other, ConstIterator it);
+    void SpliceAfter(ConstIterator pos, ForwardList& other, ConstIterator first, ConstIterator last);
 
 private:
-    // your code goes here
+    mutable Node before_begin_{ 0 };
+    size_t size_ = 0;
 };
